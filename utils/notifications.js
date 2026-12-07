@@ -1,18 +1,19 @@
-const admin = require('firebase-admin');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getMessaging } = require('firebase-admin/messaging');
 
 const serviceAccount = require('../firebase-service.json');
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
+initializeApp({
+  credential: cert(serviceAccount),
 });
 
 const sendFCM = (message, type) => {
   if (type === 'UNIQUE') {
-    admin.messaging().send(message);
+    getMessaging().send(message);
   } else if (type === 'MANY') {
-    admin.messaging().sendMulticast(message);
+    getMessaging().sendEachForMulticast(message);
   } else if (type === 'LIST') {
-    admin.messaging().sendAll(message);
+    getMessaging().sendEach(message);
   }
 };
 
